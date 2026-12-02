@@ -25,7 +25,7 @@ média = soma(nota × peso) / soma(pesos)
 
 Exemplo: notas **8** e **5**, com pesos **2** e **1**, geram média **7**.
 
-Os critérios iniciais são: aprovação a partir de 7; recuperação a partir de 5 e abaixo de 7; abaixo de 5, resultado abaixo da média mínima. Esses valores podem ser alterados no formulário. A classificação usa o valor sem arredondar; a exibição usa até quatro casas decimais.
+Com os critérios iniciais, médias a partir de 7 dão aprovação. De 5 até menos de 7, o resultado é recuperação. Abaixo de 5, a média mínima não foi atingida. Tu podes ajustar os dois limites no formulário. A classificação compara os valores decimais exatos. Por exemplo, notas 5 e 8 com pesos 0,1 e 0,2 dão média 7 e aprovação. A exibição usa até quatro casas decimais.
 
 ## Executar
 
