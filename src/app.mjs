@@ -35,10 +35,9 @@ function addRow() {
   // Only a locally generated integer is interpolated into this static template.
   list.append(row);
   row.querySelector('button').addEventListener('click', () => {
-    const rows = [...list.children];
-    const previous = rows[Math.max(0, rows.indexOf(row) - 1)];
+    const neighbor = row.previousElementSibling ?? row.nextElementSibling;
     row.remove(); updateLabels(); invalidateResult();
-    (previous.isConnected ? previous.querySelector('input') : addButton).focus();
+    neighbor.querySelector('.grade-input').focus();
   });
   updateLabels();
   return row;
@@ -56,7 +55,9 @@ form.addEventListener('submit', (event) => {
     });
     result.textContent = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(data.average);
     status.textContent = data.status;
-    message.textContent = `${data.count} avaliações · Aprovação a partir de ${data.passing.toLocaleString('pt-BR')} · A classificação usa a média sem arredondar.`;
+    const countLabel = data.count === 1 ? '1 avaliação' : `${data.count} avaliações`;
+    const passingLabel = form.elements.passing.value.trim().replace('.', ',');
+    message.textContent = `${countLabel} · Aprovação a partir de ${passingLabel} · A classificação usa a média sem arredondar.`;
   } catch (error) {
     result.textContent = '—'; status.textContent = 'Confere os valores'; message.textContent = error.message;
     let field = form.elements[error.field];
