@@ -3,12 +3,14 @@ import { calculateAverage } from './grades.mjs';
 const form = document.querySelector('#grade-form');
 const list = document.querySelector('#evaluations');
 const result = document.querySelector('#average');
+const averageType = document.querySelector('#average-type');
 const status = document.querySelector('#classification');
 const message = document.querySelector('#message');
 const addButton = document.querySelector('#add-evaluation');
 let nextId = 0;
 
 function invalidateResult() {
+  averageType.textContent = 'Média';
   result.textContent = '—';
   status.textContent = 'Pronto para calcular';
   message.textContent = 'Notas de 0 a 10. Pesos maiores que zero.';
@@ -53,12 +55,15 @@ form.addEventListener('submit', (event) => {
     const data = calculateAverage(inputs.map((row) => ({ grade: row.grade.value, weight: row.weight.value })), {
       passing: form.elements.passing.value, recovery: form.elements.recovery.value,
     });
-    result.textContent = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(data.average);
+    averageType.textContent = data.weighted ? 'Média ponderada' : 'Média simples';
+    result.textContent = data.averageLabel;
     status.textContent = data.status;
     const countLabel = data.count === 1 ? '1 avaliação' : `${data.count} avaliações`;
     const passingLabel = form.elements.passing.value.trim().replace('.', ',');
-    message.textContent = `${countLabel} · Aprovação a partir de ${passingLabel} · A classificação usa a média sem arredondar.`;
+    const recoveryLabel = form.elements.recovery.value.trim().replace('.', ',');
+    message.textContent = `${countLabel} · Aprovação a partir de ${passingLabel} · Recuperação a partir de ${recoveryLabel}. Vale a média sem arredondar.`;
   } catch (error) {
+    averageType.textContent = 'Média';
     result.textContent = '—'; status.textContent = 'Confere os valores'; message.textContent = error.message;
     let field = form.elements[error.field];
     const match = error.field?.match(/^(grade|weight)-(\d+)$/);

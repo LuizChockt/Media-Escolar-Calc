@@ -11,6 +11,35 @@ test('calculates a weighted average and accepts decimal comma', () => {
   assert.equal(calculateAverage([{ grade: '8', weight: '2' }, { grade: '5', weight: '1' }]).average, 7);
   assert.equal(calculateAverage([{ grade: '7,5', weight: '0,5' }, { grade: '8,5', weight: '0,5' }]).average, 8);
 });
+test('equivalent weights use the simple average label', () => {
+  const rows = [{ grade: 9, weight: '1,00' }, { grade: 6, weight: 1 }];
+  assert.equal(calculateAverage(rows).weighted, false);
+  assert.equal(calculateAverage(rows).averageLabel, '7,50');
+  rows[1].weight = '1,00000000000000001';
+  assert.equal(calculateAverage(rows).weighted, true);
+});
+test('a rounded display cannot turn a missed cutoff into an apparent pass', () => {
+  for (const [grade, expected, status] of [
+    ['6,99999', '< 7,00', 'Recuperação'],
+    ['6,99999999999999999', '< 7,00', 'Recuperação'],
+    ['4,99999', '< 5,00', 'Abaixo da média mínima'],
+    ['7', '7,00', 'Aprovado'],
+    ['5', '5,00', 'Recuperação'],
+    ['6,99994999999999999', '6,9999', 'Recuperação'],
+    ['6,99995', '< 7,00', 'Recuperação'],
+  ]) {
+    const result = calculateAverage([{ grade }]);
+    assert.equal(result.averageLabel, expected);
+    assert.equal(result.status, status);
+  }
+});
+test('shows the direction of rounding for custom cutoffs and mixed weights', () => {
+  const rows = [{ grade: 7, weight: 2 }, { grade: '7,00003' }];
+  const result = calculateAverage(rows, { passing: '7,00001' });
+  assert.equal(result.averageLabel, '> 7,00');
+  assert.equal(result.status, 'Aprovado');
+  assert.equal(calculateAverage(rows, { passing: 8, recovery: '7,00001' }).averageLabel, '> 7,00');
+});
 test('uses exact boundary values without rounding the classification', () => {
   const at = (grade) => calculateAverage([{ grade }]).status;
   assert.equal(at(7), 'Aprovado');

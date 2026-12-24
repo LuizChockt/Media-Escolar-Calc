@@ -33,6 +33,23 @@ function averageAsNumber(sum, divisor) {
   return Number(`${digits}e-${places}`);
 }
 
+function classify(value, passing, recovery) {
+  if (value >= passing) return 'Aprovado';
+  return value >= recovery ? 'Recuperação' : 'Abaixo da média mínima';
+}
+
+function formatAverage(sum, divisor, passMark, recoveryMark, status) {
+  // Round the fraction once. A Number can already have lost a digit at the cutoff.
+  const scale = 10000n;
+  const rounded = (sum * scale + divisor / 2n) / divisor;
+  const label = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2, maximumFractionDigits: 4,
+  }).format(Number(rounded) / Number(scale));
+  const displayedStatus = classify(rounded * divisor, passMark * scale, recoveryMark * scale);
+  if (displayedStatus === status) return label;
+  return (sum * scale < rounded * divisor ? '< ' : '> ') + label;
+}
+
 export function calculateAverage(rows, options = {}) {
   if (!Array.isArray(rows) || rows.length < 1 || rows.length > 12) {
     throw new GradeError('Usa entre 1 e 12 avaliações.');
@@ -71,8 +88,12 @@ export function calculateAverage(rows, options = {}) {
   const exactWeights = commonScale(rawWeights);
   const weightSum = exactWeights.reduce((sum, weight) => sum + weight, 0n);
   const weightedSum = marks.reduce((sum, mark, i) => sum + mark * exactWeights[i], 0n);
-  const status = weightedSum >= passMark * weightSum ? 'Aprovado'
-    : weightedSum >= recoveryMark * weightSum ? 'Recuperação' : 'Abaixo da média mínima';
-  const average = averageAsNumber(weightedSum, unit * weightSum);
-  return { average, status, passing, recovery, count: rows.length };
+  const divisor = unit * weightSum;
+  const passTotal = passMark * weightSum;
+  const recoveryTotal = recoveryMark * weightSum;
+  const status = classify(weightedSum, passTotal, recoveryTotal);
+  const average = averageAsNumber(weightedSum, divisor);
+  const averageLabel = formatAverage(weightedSum, divisor, passTotal, recoveryTotal, status);
+  const weighted = exactWeights.some((weight) => weight !== exactWeights[0]);
+  return { average, averageLabel, weighted, status, passing, recovery, count: rows.length };
 }

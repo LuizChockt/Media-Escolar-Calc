@@ -1,8 +1,6 @@
 # Calculadora de Média Escolar
 
-Uma ferramenta web de estudo para calcular médias simples ou ponderadas, com notas, pesos e critérios de aprovação configuráveis.
-
-O projeto nasceu em 2023, no primeiro semestre de Análise e Desenvolvimento de Sistemas. Esta versão substitui a sequência de `prompt` e mensagens no console por um formulário que permite conferir entradas e resultados na própria página.
+Comecei esta calculadora em 2023, no primeiro semestre de Análise e Desenvolvimento de Sistemas. A primeira versão pedia as notas em caixas de diálogo. Hoje dá para comparar pesos e mudar a média de aprovação no próprio formulário.
 
 [**Experimentar a calculadora de médias →**](https://luizchockt.github.io/Media-Escolar-Calc/)
 
@@ -14,7 +12,7 @@ O projeto nasceu em 2023, no primeiro semestre de Análise e Desenvolvimento de 
 - Calcula média simples quando todos os pesos são iguais ou ponderada quando diferem.
 - Aceita decimais com ponto ou vírgula e valida campos vazios, notas fora do intervalo e pesos não positivos.
 - Permite configurar as médias mínimas de aprovação e recuperação.
-- Mostra a média e a classificação em texto; o resultado não depende apenas de cor.
+- Identifica a média como simples ou ponderada conforme os pesos informados.
 - Usa labels associados aos campos, foco visível e temas claro e escuro.
 
 ## Fórmula e critérios
@@ -25,7 +23,9 @@ média = soma(nota × peso) / soma(pesos)
 
 Exemplo: notas **8** e **5**, com pesos **2** e **1**, geram média **7**.
 
-Com os critérios iniciais, médias a partir de 7 dão aprovação. De 5 até menos de 7, o resultado é recuperação. Abaixo de 5, a média mínima não foi atingida. Tu podes ajustar os dois limites no formulário. A classificação compara os valores decimais exatos. Por exemplo, notas 5 e 8 com pesos 0,1 e 0,2 dão média 7 e aprovação. A exibição usa até quatro casas decimais.
+Por padrão, a aprovação começa em 7 e a recuperação em 5. Tu podes ajustar os dois limites. A classificação usa a média exata, e a tela mostra até quatro casas decimais.
+
+Se o arredondamento mudar a interpretação do resultado, a tela indica de que lado do limite a média ficou. Por exemplo, **6,99999** aparece como **< 7,00** e continua na faixa de recuperação.
 
 ## Executar
 
