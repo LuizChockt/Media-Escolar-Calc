@@ -59,6 +59,14 @@ test('identical grades stay at the threshold with decimal weights', () => {
 test('supports configurable criteria', () => {
   assert.equal(calculateAverage([{ grade: 6 }], { passing: 6, recovery: 4 }).status, 'Aprovado');
 });
+test('keeps distinct decimal cutoffs even when both convert to the same Number', () => {
+  const criteria = { recovery: '6,99999999999999999', passing: '7,00000000000000001' };
+  const status = (grade) => calculateAverage([{ grade }], criteria).status;
+  assert.equal(status('6,99999999999999998'), 'Abaixo da média mínima');
+  assert.equal(status(criteria.recovery), 'Recuperação');
+  assert.equal(status(7), 'Recuperação');
+  assert.equal(status(criteria.passing), 'Aprovado');
+});
 test('classifies mixed grades at exact decimal cutoffs', () => {
   const rows = [{ grade: '5', weight: '0,1' }, { grade: '8', weight: '0,2' }];
   assert.equal(calculateAverage(rows).average, 7);
