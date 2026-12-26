@@ -88,6 +88,16 @@ test('rejects missing, out-of-range and nonnumeric grades', () => {
     assert.throws(() => calculateAverage([{ grade }]), Error, String(grade));
   }
 });
+test('includes the twelfth assessment and reports errors on its own fields', () => {
+  const rows = Array.from({ length: 11 }, () => ({ grade: 6 }));
+  const withLast = (last) => calculateAverage([...rows, last]);
+  const result = withLast({ grade: 8, weight: 11 });
+  assert.equal(result.count, 12);
+  assert.equal(result.average, 7);
+  assert.equal(result.status, 'Aprovado');
+  assert.throws(() => withLast({ grade: '10,1' }), { name: 'GradeError', field: 'grade-11' });
+  assert.throws(() => withLast({ grade: 8, weight: 0 }), { name: 'GradeError', field: 'weight-11' });
+});
 test('rejects zero or negative weights, impossible criteria and invalid row counts', () => {
   for (const weight of [0, -1, '', Infinity]) assert.throws(() => calculateAverage([{ grade: 5, weight }]));
   for (const options of [{ passing: 11 }, { passing: 5, recovery: 5 }, { recovery: -1 }]) {
